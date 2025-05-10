@@ -45,22 +45,22 @@ void closefd(int fd);
 void readfile(int fd, int nbytes);
 void fileinfo(void);
 
+//redirects.c
 int redirects(int numargs, char *args[]);
 
 // threads.c
-typedef struct
-{
+typedef struct {
     char msg[100];
     int tempo;
 } aviso_t;
 
-typedef struct
-{
+typedef struct {
     char fonte[100];
     char destino[100];
 } copiar_t;
 
-struct aviso_t;
+
+
 void aviso(char *mesg, int tempo);
 void *avisowrapper(void *args);
 

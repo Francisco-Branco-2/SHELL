@@ -3,14 +3,11 @@
 // Verifica se o comando deve ser executado em background (termina com &)
 int ultimo(int *numargs, char **args)
 {
-  if (*numargs == 0 || args[*numargs - 1] == NULL)
-    return FG;
-
   if (args[*numargs - 1][0] == '&')
   {
     *numargs = *numargs - 1;
     args[*numargs] = NULL;
-    return BG;
+    return BG; // background se no fim tem &
   }
   return FG;
 }
@@ -45,6 +42,8 @@ void execute(int numargs, char **args)
 
     if (pid == 0)
     {
+      numargs = redirects(numargs, args); // para os redirects
+
       execvp(args[0], args);
       perror("execvp failed");
       exit(1);
@@ -79,6 +78,8 @@ void execute(int numargs, char **args)
       close(fd[0]);
       dup2(fd[1], STDOUT_FILENO);
       close(fd[1]);
+      int left_numargs = pipe_pos;
+      left_numargs = redirects(left_numargs, left_cmd); // aplica redirects no comando da esquerda
       execvp(left_cmd[0], left_cmd);
       perror("execvp left failed");
       exit(1);
@@ -96,6 +97,8 @@ void execute(int numargs, char **args)
       close(fd[1]);
       dup2(fd[0], STDIN_FILENO);
       close(fd[0]);
+      int right_numargs = numargs - pipe_pos - 1;
+      right_numargs = redirects(right_numargs, right_cmd); // aplica redirects no comando da direita
       execvp(right_cmd[0], right_cmd);
       perror("execvp right failed");
       exit(1);
