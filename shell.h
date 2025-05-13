@@ -15,17 +15,17 @@
 
 #define FILE_MODE 0666 // permissões padrão
 
-//cd_stack
+// cd_stack
 void push_dir(const char *dir);
 char *pop_dir();
 
 int parse(char *buf, char **args);
 
-//execute.c
+// execute.c
 int ultimo(int *numargs, char **args);
 void execute(int numargs, char **args);
 
-//main.c
+// main.c
 int builtin(char **args, int numargs);
 
 // socp
@@ -33,10 +33,14 @@ void socp(char *fonte, char *destino);
 
 void ioCopy(int IN, int OUT);
 
+// calc
 void calc(char *value1, char *op, char *value2);
 
 void bits(char *op1, char *op, char *op2);
 
+void displayBitOps(char* um, char* dois);
+
+//
 int isjpg(int fileDescriptor);
 
 int fd_is_valid(int fd);
@@ -45,21 +49,21 @@ void closefd(int fd);
 void readfile(int fd, int nbytes);
 void fileinfo(void);
 
-//redirects.c
+// redirects.c
 int redirects(int numargs, char *args[]);
 
 // threads.c
-typedef struct {
+typedef struct
+{
     char msg[100];
     int tempo;
 } aviso_t;
 
-typedef struct {
+typedef struct
+{
     char fonte[100];
     char destino[100];
 } copiar_t;
-
-
 
 void aviso(char *mesg, int tempo);
 void *avisowrapper(void *args);

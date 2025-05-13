@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define epsilon 1.0e-16
 
@@ -93,4 +94,65 @@ void bits(char *op1, char *op, char *op2)
     perror("Erro: Operador desconhecido. Operadores possíveis: &, ^, |, ~, >>, <<\n");
   }
   return;
+}
+
+// extra
+typedef unsigned short tipo;
+tipo mask = 0x8000; // 1000 0000 0000 0000
+
+void printBits(tipo numero, tipo mascara)
+{
+  while (mascara > 0)
+  {
+    if (0 == (numero & mascara))
+      putchar('0');
+    else
+      putchar('1');
+    mascara = mascara >> 1;
+  }
+}
+
+void printBitsLn(tipo numero, tipo mascara)
+{
+  printBits(numero, mascara);
+  putchar('\n');
+}
+
+void displayBitOps(char* um, char* dois)
+{
+    unsigned short op_um, op_dois;
+
+    op_um = (unsigned short)atoi(um);
+    op_dois = (unsigned short)atoi(dois);
+
+    printf("Expressão    | binary            | decimal | octal  | hex\n");
+    printf("um           | ");
+    printBits(op_um, mask);
+    printf(" | %8u | %6o | %4X\n", op_um, op_um, op_um);
+
+    printf("dois         | ");
+    printBits(op_dois, mask);
+    printf(" | %8u | %6o | %4X\n", op_dois, op_dois, op_dois);
+
+    printf("\n");
+
+    // AND
+    printf("um & dois    | ");
+    printBits(op_um & op_dois, mask);
+    printf(" | %8u | %6o | %4X\n", op_um & op_dois, op_um & op_dois, op_um & op_dois);
+
+    // OR
+    printf("um | dois    | ");
+    printBits(op_um | op_dois, mask);
+    printf(" | %8u | %6o | %4X\n", op_um | op_dois, op_um | op_dois, op_um | op_dois);
+
+    // EXCLUSIVE OR
+    printf("um ^ dois    | ");
+    printBits(op_um ^ op_dois, mask);
+    printf(" | %8u | %6o | %4X\n", op_um ^ op_dois, op_um ^ op_dois, op_um ^ op_dois);
+
+    // AND NOT
+    printf("um &~ dois   | ");
+    printBits(op_um & ~op_dois, mask);
+    printf(" | %8u | %6o | %4X\n", op_um & ~op_dois, op_um & ~op_dois, op_um & ~op_dois);
 }

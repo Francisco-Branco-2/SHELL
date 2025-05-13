@@ -36,7 +36,7 @@ int main()
 
 int builtin(char **args, int numargs)
 {
-    if (numargs == 0 || args[0] == NULL) //verificacao rapida se ha algum argumento
+    if (numargs == 0 || args[0] == NULL) // verificacao rapida se ha algum argumento
         return 0;
 
     /* Toda a funcionalidade embutida deverá devolver 1*/
@@ -77,7 +77,7 @@ int builtin(char **args, int numargs)
     {
         char current_dir[PATH_MAX];
 
-        if (getcwd(current_dir, sizeof(current_dir)) == NULL)  //
+        if (getcwd(current_dir, sizeof(current_dir)) == NULL) //
         {
             perror("getcwd");
             return 1;
@@ -89,7 +89,7 @@ int builtin(char **args, int numargs)
             char *prev = pop_dir();
             if (prev && chdir(prev) == 0)
             {
-                printf("%s\n", prev); 
+                printf("%s\n", prev);
             }
             else
             {
@@ -142,8 +142,7 @@ int builtin(char **args, int numargs)
     // calculadora de bits
     if (
         (0 == strcmp(args[0], "bits")) ||
-        (numargs == 2 && args[1] != NULL && 0 == strcmp(args[1], "~"))
-    )
+        (numargs == 2 && args[1] != NULL && 0 == strcmp(args[1], "~")))
     {
         if (numargs == 4)
         {
@@ -154,6 +153,16 @@ int builtin(char **args, int numargs)
             printf("Sintaxe incorreta:\nUsage: bits [valor1] [operador] [valor2] ou bits ~ [valor1]\n");
         }
         return 1; // comando embutido
+    }
+
+    // tabela de resultados bits
+    if (0 == strcmp(args[0], "displayBitOps"))
+    {
+        if (numargs == 3)
+            displayBitOps(args[1], args[2]);
+        else
+            printf("Sintaxe incorreta:\nUsage: displayBitOps [num1] [num2]\n");
+        return 1;
     }
 
     if (0 == strcmp(args[0], "isjpg"))
@@ -242,7 +251,7 @@ int builtin(char **args, int numargs)
         }
         else
             printf("Sintaxe incorreta:\nUsage: socpthread [fonte] [destino]\n");
-    
+
         return 1;
     }
 
