@@ -14,7 +14,7 @@ void push_dir(const char *dir) //mandar diret
     }
     else
     {
-        printf("Erro: stack de diretórios cheia!\n");
+        printf("Erro: stack de diretorias cheia!\n");
     }
 }
 

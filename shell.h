@@ -12,6 +12,9 @@
 #include <errno.h>
 #include <sys/resource.h>
 #include <linux/limits.h> //para o cd com stack
+#include <readline/readline.h>
+#include <readline/history.h>
+#include <dirent.h>
 
 #define FILE_MODE 0666 // permissões padrão
 
@@ -38,7 +41,7 @@ void calc(char *value1, char *op, char *value2);
 
 void bits(char *op1, char *op, char *op2);
 
-void displayBitOps(char* um, char* dois);
+void displayBitOps(char *um, char *dois);
 
 //
 int isjpg(int fileDescriptor);
@@ -71,6 +74,12 @@ void *avisowrapper(void *args);
 void *socp_wrapper(void *args);
 
 void infocopias(const char *fileName);
+
+// fileutils
+void maiorTamanho(char *fic1, char *fic2);
+void setx(char *fic);
+void removerl(char *fic);
+void listar(char *pasta);
 
 /* constantes que podem tornar uteis*/
 

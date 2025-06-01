@@ -1,5 +1,6 @@
 #include "shell.h"
-#define MAX 100 // Define MAX as a constant
+#define MAX 100
+#define STR_SIZE 256
 
 void aviso(char *mesg, int tempo)
 {
@@ -31,7 +32,7 @@ void *socp_wrapper(void *args)
 
 void infocopias(const char *fileName)
 {
-    char strings[MAX][130];
+    char strings[MAX][STR_SIZE];
     int k = 0;    
     char t[130];        
     time_t tempoAtual;
@@ -41,5 +42,5 @@ void infocopias(const char *fileName)
     t[sizeof(t) - 1] = '\0';
     if ('\n' == t[strlen(t) - 1])
         t[strlen(t) - 1] = '\0'; // Remove o \n inserido pelo ctime
-    snprintf(strings[k++ % MAX], sizeof(strings[0]), "%s %s", t, fileName);
+    snprintf(strings[k++ % MAX], STR_SIZE, "%s %s", t, fileName);
 }

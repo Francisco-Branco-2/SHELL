@@ -5,31 +5,41 @@ char prompt[100];
 int main()
 {
     int len;
-    char linha[1024]; /* um comando */
-    char *args[64];   /* com um maximo de 64 argumentos */
+    char *linha;    /* um comando */
+    char *args[64]; /* com um maximo de 64 argumentos */
 
-    strcpy(prompt, "SOSHELL: Introduza um comando : prompt>");
+    strcpy(prompt, "SOSHELL:|> ");
     while (1)
     {
-        printf("%s", prompt);
-        if (fgets(linha, 1023, stdin) == NULL) // lê o input
+        linha = readline(prompt);
+        if (linha == NULL) // lê o input
         {
             printf("\n");
             exit(0);
         }
         len = strlen(linha);
-        if (1 == len)
+        if (len == 0)
+        {
+            free(linha);
             continue; /* linha é apenas \n */
+        }
 
         if (linha[len - 1] == '\n')
             linha[len - 1] = '\0';
 
+        add_history(linha); /* adiciona ao histórico */
+
         int numargs = parse(linha, args);
         if (numargs == 0 || args[0] == NULL)
+        {
+            free(linha);
             continue; // ignora linha vazia ou comando inválido
+        }
 
         if (!builtin(args, numargs)) // se não é um comando que ja conhece (return 0)
             execute(numargs, args);  /* executa o comando */
+
+        free(linha);
     }
     return 0;
 }
@@ -55,7 +65,7 @@ int builtin(char **args, int numargs)
     /*Obter informacao da shell*/
     if (0 == strcmp(args[0], "obterinfo"))
     {
-        printf("SO Shell 2025 versaõ 1.0\n");
+        printf("SO Shell 2025 versão 1.0\n");
         return 1; // comando embutido
     }
 
@@ -83,8 +93,8 @@ int builtin(char **args, int numargs)
             return 1;
         }
 
-        // se: cd ..
-        if (args[1] != NULL && strcmp(args[1], "..") == 0)
+        // se: cd - volta para a que estava antes
+        if (args[1] != NULL && strcmp(args[1], "-") == 0)
         {
             char *prev = pop_dir();
             if (prev && chdir(prev) == 0)
@@ -140,17 +150,13 @@ int builtin(char **args, int numargs)
     }
 
     // calculadora de bits
-    if (
-        (0 == strcmp(args[0], "bits")) ||
-        (numargs == 2 && args[1] != NULL && 0 == strcmp(args[1], "~")))
-    {
-        if (numargs == 4)
-        {
+    if (0 == strcmp(args[0], "bits")) {
+        if (numargs == 4) {
             bits(args[1], args[2], args[3]);
-        }
-        else
-        {
-            printf("Sintaxe incorreta:\nUsage: bits [valor1] [operador] [valor2] ou bits ~ [valor1]\n");
+        } else if (numargs == 3 && strcmp(args[1], "~") == 0) {
+            bits(args[1], args[2], NULL); // valor, "~", NULL
+        } else {
+            printf("Sintaxe incorreta:\nUsage: bits [valor1] [operador] [valor2] ou bits ~ [valor]\n");
         }
         return 1; // comando embutido
     }
@@ -258,6 +264,56 @@ int builtin(char **args, int numargs)
     if (0 == strcmp(args[0], "infoCopias"))
     {
         infocopias("copias.txt");
+        return 1;
+    }
+
+    if (0 == strcmp(args[0], "maior"))
+    {
+        if (numargs == 3)
+        {
+            maiorTamanho(args[1], args[2]);
+        }
+        else
+            printf("Sintaxe incorreta:\nUsage: maior [ficheiro1] [ficheiro2]\n");
+
+        return 1;
+    }
+
+    if (0 == strcmp(args[0], "setx"))
+    {
+        if (numargs == 2)
+        {
+            setx(args[1]);
+        }
+        else
+            printf("Sintaxe incorreta:\nUsage: setx []\n");
+
+        return 1;
+    }
+
+    if (0 == strcmp(args[0], "removerl"))
+    {
+        if (numargs == 2)
+        {
+            removerl(args[1]);
+        }
+        else
+            printf("Sintaxe incorreta:\nUsage: removerl []\n");
+
+        return 1;
+    }
+
+    if (0 == strcmp(args[0], "sols"))
+    {
+         if (numargs == 2)
+        {
+            listar(args[1]);
+        }
+        else if (numargs==1)
+            listar(".");
+        else
+            printf("Sintaxe incorreta:\nUsage: listar [diretoria]\n");
+
         return 1;
     }
 

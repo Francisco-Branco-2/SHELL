@@ -18,14 +18,14 @@ int dupandclose(int fd, int fdold, int numargs, char *args[])
 
 int redirects(int numargs, char *args[])
 {
-    // 1. Redirecionamento de erro: 2>
+    // redirecionamento de erro: 2>
     if (numargs >= 3 && strcmp(args[numargs - 2], "2>") == 0)
     {
         int fd = creat(args[numargs - 1], FILE_MODE);
         numargs = dupandclose(fd, STDERR_FILENO, numargs, args);
     }
 
-    // 2. Redirecionamento de saída: > (truncar) e >> (append)
+    // redirec > e >>
     if (numargs >= 3)
     {
         if (strcmp(args[numargs - 2], ">") == 0)
@@ -40,7 +40,7 @@ int redirects(int numargs, char *args[])
         }
     }
 
-    // 3. Redirecionamento de entrada: <
+    // redirec de entrada <
     if (numargs >= 3 && strcmp(args[numargs - 2], "<") == 0)
     {
         int fd = open(args[numargs - 1], O_RDONLY);

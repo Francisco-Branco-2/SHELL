@@ -1,6 +1,6 @@
 #include "shell.h"
 
-// Verifica se o comando deve ser executado em background (termina com &)
+// Verifica se o comando deve ser executado em background (se termina com &)
 int ultimo(int *numargs, char **args)
 {
   if (args[*numargs - 1][0] == '&')
@@ -18,10 +18,10 @@ void execute(int numargs, char **args)
   if (numargs == 0 || args[0] == NULL)
     return;
 
-  int pid, status;
-  int code = ultimo(&numargs, args);
+  int pid, status, code = ultimo(&numargs, args);
 
-  int pipe_pos = -1;
+  int pipe_pos = -1; // inicializar a posicao do pipe
+
   for (int i = 0; i < numargs; i++)
   {
     if (args[i] && strcmp(args[i], "|") == 0)

@@ -10,8 +10,8 @@
 
 CC=cc
 FLAGS=-c -Wall
-LIBS=-lm
-OBS=main.o execute.o parse.o socp.o calc.o redirects.o files.o threads.o isjpg.o cd_stack.o
+LIBS=-lm -lreadline -lpthread
+OBS=main.o execute.o parse.o socp.o calc.o redirects.o files.o threads.o isjpg.o cd_stack.o lerlinha.o fileutils.o
 
 # Alvo por defeito é o primeiro
 all : soshell
@@ -45,6 +45,12 @@ threads.o : shell.h threads.c
 
 cd_stack.o : shell.h cd_stack.c
 	$(CC) $(FLAGS) cd_stack.c
+
+lerlinha.o : shell.h lerlinha.c
+	$(CC) $(FLAGS) lerlinha.c
+
+fileutils.o : shell.h fileutils.c
+	$(CC) $(FLAGS) fileutils.c
 
 soshell : $(OBS)
 	$(CC) -o soshell $(OBS) $(LIBS)
