@@ -1,43 +1,48 @@
 #include "shell.h"
 
+// Função para copiar dados de um ficheiro de origem (IN) para um de destino (OUT)
 void ioCopy(int IN, int OUT) {
-    char buffer[4096]; // cria um buffer de 4KB
-    ssize_t lidos; // quantos bytes a read() leu
+    char buffer[4096]; // Cria um espaço temporário (buffer) de 4KB para copiar os dados
+    ssize_t lidos; // Guarda o número de bytes que foram lidos
 
-    while ((lidos = read(IN, buffer, sizeof(buffer))) > 0) { // enquanto conseguir ler
-        if (write(OUT, buffer, lidos) != lidos) { // escreve o que leu
-            perror("Erro a escrever no destino"); // erro
+    // Continua a ler do ficheiro de origem enquanto houver dados
+    while ((lidos = read(IN, buffer, sizeof(buffer))) > 0) {
+        // Escreve os dados no destino e verifica se houve algum erro
+        if (write(OUT, buffer, lidos) != lidos) {
+            perror("Erro ao escrever no ficheiro de destino"); 
             exit(1);
         }
     }
-    if (lidos < 0) { // se a read() deu erro
-        perror("Erro a ler do ficheiro origem");
+    // Verifica se ocorreu um erro ao ler do ficheiro original
+    if (lidos < 0) {
+        perror("Erro ao ler do ficheiro de origem");
         exit(1);
     }
 }
 
+// Função principal que copia um ficheiro para outro
 void socp(char *fonte, char *destino) {
     int fd_fonte, fd_destino;
 
-    // abrir o ficheiro fonte para ler
+    // Abre o ficheiro de origem apenas para leitura
     fd_fonte = open(fonte, O_RDONLY);
-    if (fd_fonte < 0) { // erro
-        perror(fonte); // diz o que se passou
+    if (fd_fonte < 0) { // Se der erro a abrir
+        perror(fonte); // Mostra o erro
         exit(1);
     }
 
-    // abrir o ficheiro destino para escrever (cria se não existir, apaga se já existe)
+    // Abre ou cria o ficheiro de destino. Se já existir, apaga o que estava lá (O_TRUNC)
     fd_destino = open(destino, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (fd_destino < 0) { // erro a abrir o destino
+    if (fd_destino < 0) { // Se houver um erro a abrir o destino
         perror(destino); 
-        close(fd_fonte); // fecha o ficheiro fonte antes de sair
+        close(fd_fonte); // Fecha a origem antes de terminar o programa
         exit(1);
     }
 
-    // copia
+    // Copia os dados
     ioCopy(fd_fonte, fd_destino);
 
-    // no fim fecha
+    // No fim, fecha os dois ficheiros
     close(fd_fonte);
     close(fd_destino);
 }

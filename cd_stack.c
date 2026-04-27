@@ -1,32 +1,34 @@
 #include "shell.h"
 
-#define DEPTH 100 // numero maximo de diretorias a serem guardadas
+#define DEPTH 100 // Número máximo de pastas que a pilha pode guardar
 
-char dir_stack[DEPTH][PATH_MAX];  //array 2d de strings (cada linha é uma diretoria)
-int stack_top = -1; // -1 indica stack vazia
+char dir_stack[DEPTH][PATH_MAX];  // Array que guarda o caminho das pastas (histórico)
+int stack_top = -1; // Indica qual é o topo da pilha (-1 significa que está vazia)
 
-void push_dir(const char *dir) //mandar diret
+// Função para adicionar uma nova pasta à pilha
+void push_dir(const char *dir)
 {
-    if (stack_top < DEPTH - 1)  //ha espaco na pilha?
+    if (stack_top < DEPTH - 1)  // Verifica se ainda há espaço na pilha
     {
-        stack_top++; //sobe o topo
-        strncpy(dir_stack[stack_top], dir, PATH_MAX);  //copia o caminho
+        stack_top++; // Sobe a posição do topo
+        strncpy(dir_stack[stack_top], dir, PATH_MAX);  // Copia o caminho da pasta para a pilha
     }
     else
     {
-        printf("Erro: stack de diretorias cheia!\n");
+        printf(RED "Erro: A pilha de diretórios está cheia!\n" RESET);
     }
 }
 
+// Função para retirar e devolver a última pasta da pilha
 char *pop_dir()
 {
-    if (stack_top >= 0)  //ha alguma coisa na pilha
+    if (stack_top >= 0)  // Verifica se a pilha tem pelo menos um item
     {
-        return dir_stack[stack_top--]; //se ha devolve a stack e desce o topo
+        return dir_stack[stack_top--]; // Devolve a pasta atual e desce a posição do topo
     }
     else
     {
-        printf("Sem diretoria anterior.\n");
+        printf(YELLOW "Aviso: Não há pastas anteriores no histórico.\n" RESET);
         return NULL;
     }
 }

@@ -1,0 +1,6 @@
+root:x:0:0:Super User:/root:/bin/bash
+shutdown:x:6:0:shutdown:/sbin:/sbin/shutdown
+apache:x:48:48:Apache:/usr/share/httpd:/sbin/nologin
+sshd:x:74:74:Privilege-separated SSH:/usr/share/empty.sshd:/usr/sbin/nologin
+passim:x:973:973:Local Caching Server:/usr/share/empty:/usr/sbin/nologin
+fango:x:1000:1000:Francisco Rodrigues Branco:/home/fango:/bin/bash

@@ -3,7 +3,11 @@
         {
             "name": "Linux",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/**",
+                "/usr/include",
+                "/usr/include/readline",
+                "/usr/include/bits",
+                "/usr/include/sys"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",

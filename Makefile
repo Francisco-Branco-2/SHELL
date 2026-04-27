@@ -11,7 +11,7 @@
 CC=cc
 FLAGS=-c -Wall
 LIBS=-lm -lreadline -lpthread
-OBS=main.o execute.o parse.o socp.o calc.o redirects.o files.o threads.o isjpg.o cd_stack.o lerlinha.o fileutils.o
+OBS=main.o execute.o parse.o socp.o calc.o redirects.o files.o threads.o isjpg.o cd_stack.o lerlinha.o fileutils.o servidor.o
 
 # Alvo por defeito é o primeiro
 all : soshell
@@ -51,6 +51,9 @@ lerlinha.o : shell.h lerlinha.c
 
 fileutils.o : shell.h fileutils.c
 	$(CC) $(FLAGS) fileutils.c
+
+servidor.o : shell.h servidor.c
+	$(CC) $(FLAGS) servidor.c
 
 soshell : $(OBS)
 	$(CC) -o soshell $(OBS) $(LIBS)

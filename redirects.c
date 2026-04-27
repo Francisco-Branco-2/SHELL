@@ -1,51 +1,68 @@
 #include "shell.h"
 
-// closes fdold, duplicates fd on top of fdold and closes fd
-// annulls pointer to redirect symbol returns the number of arguments-two
-// pre condition numargs >=3
-int dupandclose(int fd, int fdold, int numargs, char *args[])
-{
-    if (fd < 0 || fdold < 0)
-    {                          // Da ficha anterior - verificação melhor
-        perror("Invalid fds"); // !fd_is_valid(fd) || !fd_is_valid(fdold)
-        exit(1);               /*indicar um erro*/
-    }
-    dup2(fd, fdold);
-    close(fd);
-    args[numargs - 2] = NULL;
-    return (numargs - 2);
-}
-
+// Trata dos redirecionamentos de entrada e saída (como >, <, >>, 2>)
+// Retorna a nova quantidade de argumentos depois de remover os símbolos de redirecionamento, ou -1 em caso de erro
 int redirects(int numargs, char *args[])
 {
-    // redirecionamento de erro: 2>
-    if (numargs >= 3 && strcmp(args[numargs - 2], "2>") == 0)
+    int i = 0;
+    while (i < numargs - 1)
     {
-        int fd = creat(args[numargs - 1], FILE_MODE);
-        numargs = dupandclose(fd, STDERR_FILENO, numargs, args);
-    }
+        int fd = -1;
+        int fdold = -1;
+        int is_redirect = 0; // Indica se encontrámos algum símbolo de redirecionamento (0 = não, 1 = sim)
 
-    // redirec > e >>
-    if (numargs >= 3)
-    {
-        if (strcmp(args[numargs - 2], ">") == 0)
+        if (strcmp(args[i], "<") == 0)
         {
-            int fd = creat(args[numargs - 1], FILE_MODE);
-            numargs = dupandclose(fd, STDOUT_FILENO, numargs, args);
+            // Lê do ficheiro em vez do teclado (Standard Input)
+            fd = open(args[i + 1], O_RDONLY);
+            if (fd < 0) { perror("Erro ao abrir ficheiro de entrada"); return -1; }
+            fdold = STDIN_FILENO;
+            is_redirect = 1;
         }
-        else if (strcmp(args[numargs - 2], ">>") == 0)
+        else if (strcmp(args[i], ">") == 0)
         {
-            int fd = open(args[numargs - 1], O_CREAT | O_APPEND | O_WRONLY, FILE_MODE);
-            numargs = dupandclose(fd, STDOUT_FILENO, numargs, args);
+            // Substitui o conteúdo do ficheiro pelo resultado do comando (Standard Output)
+            fd = creat(args[i + 1], FILE_MODE);
+            if (fd < 0) { perror("Erro ao criar ficheiro de saída"); return -1; }
+            fdold = STDOUT_FILENO;
+            is_redirect = 1;
+        }
+        else if (strcmp(args[i], ">>") == 0)
+        {
+            // Adiciona o resultado do comando ao final do ficheiro (Append)
+            fd = open(args[i + 1], O_CREAT | O_APPEND | O_WRONLY, FILE_MODE);
+            if (fd < 0) { perror("Erro ao abrir ficheiro de saída (>>)"); return -1; }
+            fdold = STDOUT_FILENO;
+            is_redirect = 1;
+        }
+        else if (strcmp(args[i], "2>") == 0)
+        {
+            // Redireciona apenas os erros para um ficheiro (Standard Error)
+            fd = creat(args[i + 1], FILE_MODE);
+            if (fd < 0) { perror("Erro ao criar ficheiro de erros (2>)"); return -1; }
+            fdold = STDERR_FILENO;
+            is_redirect = 1;
+        }
+
+        if (is_redirect)
+        {
+            // Substitui a entrada/saída original por este novo ficheiro
+            dup2(fd, fdold);
+            close(fd);
+
+            // Remove o símbolo de redirecionamento e o nome do ficheiro dos argumentos
+            for (int j = i; j < numargs - 2; j++)
+            {
+                args[j] = args[j + 2];
+            }
+            numargs -= 2; // Atualiza a quantidade de argumentos
+            args[numargs] = NULL; // O último tem de ser sempre NULL
+        }
+        else
+        {
+            i++;
         }
     }
-
-    // redirec de entrada <
-    if (numargs >= 3 && strcmp(args[numargs - 2], "<") == 0)
-    {
-        int fd = open(args[numargs - 1], O_RDONLY);
-        numargs = dupandclose(fd, STDIN_FILENO, numargs, args);
-    }
-
     return numargs;
 }
+
