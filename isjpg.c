@@ -1,29 +1,37 @@
 #include "shell.h"
 
-// Verifica se o ficheiro é uma imagem JPEG/JPG
+/* Verifica se o ficheiro aberto em fileDescriptor é um JPEG.
+   Critério (conforme enunciado):
+     - início: bytes 0-2 == FF D8 FF  (marcador SOI + início de segmento)
+     - fim:    últimos 2 bytes == FF D9  (marcador EOI, End of Image) */
 int isjpg(int fileDescriptor)
 {
-    /* O ficheiro já tem de estar aberto para usarmos esta função */
-    unsigned char b[4]; // Array para guardar os primeiros 4 bytes do ficheiro
-    
-    // Lê os primeiros 4 bytes do ficheiro
-    int n = read(fileDescriptor, b, 4);
-    if (n < 4) {
-        printf(YELLOW "Aviso: o ficheiro é demasiado pequeno para podermos verificar.\n" RESET);
-        return 0; // Devolve 0 porque não é válido
-    }
-    
-    // Volta a colocar a posição de leitura no início do ficheiro
-    lseek(fileDescriptor, 0, SEEK_SET); 
+    unsigned char inicio[3];
 
-    // Verifica as "assinaturas" típicas dos ficheiros JPG/JPEG
-    // Os bytes costumam ser: FF D8 FF e depois E0, E1, E2 ou E8.
-    if (b[0] == 0xff && b[1] == 0xd8 && b[2] == 0xff && 
-       (b[3] == 0xe0 || b[3] == 0xe1 || b[3] == 0xe2 || b[3] == 0xe8)) {
-        printf(GREEN "O ficheiro é uma imagem JPEG válida.\n" RESET);
-        return 1;
+    /* 1. Lê os primeiros 3 bytes e verifica o marcador de início */
+    if (read(fileDescriptor, inicio, 3) < 3) {
+        printf(YELLOW "Aviso: ficheiro demasiado pequeno para verificar.\n" RESET);
+        lseek(fileDescriptor, 0, SEEK_SET);
+        return 0;
     }
-    
-    printf(RED "O ficheiro não é um JPEG válido.\n" RESET);
-    return 0;
+
+    if (!(inicio[0] == 0xff && inicio[1] == 0xd8 && inicio[2] == 0xff)) {
+        printf(RED "O ficheiro não é um JPEG válido (marcador de início incorreto).\n" RESET);
+        lseek(fileDescriptor, 0, SEEK_SET);
+        return 0;
+    }
+
+    /* 2. Salta para os últimos 2 bytes e verifica o marcador de fim FF D9 (EOI) */
+    unsigned char fim[2];
+    if (lseek(fileDescriptor, -2, SEEK_END) < 0 ||
+        read(fileDescriptor, fim, 2) < 2     ||
+        !(fim[0] == 0xff && fim[1] == 0xd9)) {
+        printf(RED "O ficheiro não é um JPEG válido (marcador de fim FF D9 ausente).\n" RESET);
+        lseek(fileDescriptor, 0, SEEK_SET);
+        return 0;
+    }
+
+    printf(GREEN "O ficheiro é uma imagem JPEG válida.\n" RESET);
+    lseek(fileDescriptor, 0, SEEK_SET);
+    return 1;
 }

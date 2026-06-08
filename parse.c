@@ -7,10 +7,15 @@ int parse(char *ptrLinha, char **args)
     static char buf[1024];
     int j = 0;
     
-    // Pré-processamento: adicionar espaços à volta dos metacarateres (|, <, >, &, >>, 2>)
+    /* Pré-processamento: adicionar espaços à volta dos metacarateres
+       (|, <, >, &, >>, <<, 2>) para que o tokenizador os separe bem. */
     for (int i = 0; ptrLinha[i] != '\0' && j < 1000; i++) {
         if (ptrLinha[i] == '>' && ptrLinha[i+1] == '>') {
             buf[j++] = ' '; buf[j++] = '>'; buf[j++] = '>'; buf[j++] = ' ';
+            i++;
+        } else if (ptrLinha[i] == '<' && ptrLinha[i+1] == '<') {
+            /* << é usado em 'bits' como left-shift; trata como token único */
+            buf[j++] = ' '; buf[j++] = '<'; buf[j++] = '<'; buf[j++] = ' ';
             i++;
         } else if (ptrLinha[i] == '2' && ptrLinha[i+1] == '>') {
             buf[j++] = ' '; buf[j++] = '2'; buf[j++] = '>'; buf[j++] = ' ';

@@ -44,7 +44,7 @@ int builtin(char **args, int numargs);
 
 // Funções para copiar ficheiros
 void socp(char *fonte, char *destino);
-void ioCopy(int IN, int OUT);
+int ioCopy(int IN, int OUT);
 
 // Funções para fazer cálculos matemáticos e operações com bits
 void calc(char *value1, char *op, char *value2);

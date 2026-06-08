@@ -119,7 +119,7 @@ int builtin(char **args, int numargs)
         printf("    %-20s %s\n", "sols [pasta]",      "Lista os ficheiros de uma pasta");
         printf("    %-20s %s\n", "sair / EX",         "Sai da shell");
         printf("    %-20s %s\n", "PS1=<texto>",       "Muda o texto do prompt");
-        printf("    %-20s %s\n", "limpar",            "Limpa o ecrã");
+        printf("    %-20s %s\n", "limpar",             "Limpa o ecrã (ANSI escape)");
         printf("    %-20s %s\n", "historico",         "Mostra o histórico de comandos");
         printf("    %-20s %s\n", "data",              "Mostra a data e hora atual");
         printf("    %-20s %s\n", "quemsoueu",         "Mostra informações do utilizador");
@@ -127,13 +127,14 @@ int builtin(char **args, int numargs)
 
         printf(YELLOW "\n  Ficheiros:\n" RESET);
         printf("    %-20s %s\n", "socp <orig> <dest>",     "Copia um ficheiro");
-        printf("    %-20s %s\n", "socpthread <o> <d>",     "Copia um ficheiro numa thread");
+        printf("    %-20s %s\n", "socpth <o> <d>",         "Copia um ficheiro numa thread");
         printf("    %-20s %s\n", "openfile <fich>",        "Abre um ficheiro para leitura");
         printf("    %-20s %s\n", "read <fd> <bytes>",      "Lê bytes de um ficheiro aberto");
         printf("    %-20s %s\n", "closefd <fd>",           "Fecha um ficheiro aberto");
         printf("    %-20s %s\n", "fileinfo",               "Mostra ficheiros abertos pela shell");
         printf("    %-20s %s\n", "isValid <fd>",           "Verifica se um descritor é válido");
-        printf("    %-20s %s\n", "isjpg <fich>",           "Verifica se o ficheiro é JPEG");
+        printf("    %-20s %s\n", "isjpg/isjpeg <fich>",    "Verifica se o ficheiro é JPEG");
+        printf("    %-20s %s\n", "tipo <fich>",            "Tipo do ficheiro (regular/link/dir/outro)");
         printf("    %-20s %s\n", "maior <f1> <f2>",        "Compara o tamanho de dois ficheiros");
         printf("    %-20s %s\n", "setx <fich>",            "Dá permissão de execução");
         printf("    %-20s %s\n", "removerl <fich>",        "Tira permissão de leitura");
@@ -154,6 +155,7 @@ int builtin(char **args, int numargs)
         printf("    %-20s %s\n", "comando &",              "Executa em segundo plano");
         printf("    %-20s %s\n", "cmd1 | cmd2",            "Liga a saída de cmd1 à entrada de cmd2");
         printf("    %-20s %s\n", "> >> < 2>",              "Redirecionamento de entrada/saída");
+        printf("    %-20s %s\n", "SAIDA / ENTRADA",        "Aliases para > e < (Exercício SO)");
         printf("    %-20s %s\n", "42",                     "Easter egg");
 
         printf("\n");
@@ -174,6 +176,13 @@ int builtin(char **args, int numargs)
         {
             printf(YELLOW "  %4d" RESET "  %s\n", i + 1, lista[i]->line);
         }
+        return 1;
+    }
+
+    /* Limpa o ecrã usando a sequência de escape ANSI: cursor ao início + apaga tudo */
+    if (strcmp(args[0], "limpar") == 0)
+    {
+        write(STDOUT_FILENO, "\033[H\033[2J", 7);
         return 1;
     }
 
@@ -298,7 +307,8 @@ int builtin(char **args, int numargs)
     }
 
     // Verifica se um ficheiro é mesmo uma imagem JPEG verdadeira
-    if (0 == strcmp(args[0], "isjpg"))
+    /* Aceita tanto 'isjpg' como 'isjpeg' (nome do enunciado) */
+    if (0 == strcmp(args[0], "isjpg") || 0 == strcmp(args[0], "isjpeg"))
     {
         if (args[1] != NULL)
         {
@@ -384,8 +394,8 @@ int builtin(char **args, int numargs)
         return 1;
     }
 
-    // Cria uma tarefa secundária (thread) para copiar um ficheiro
-    if (0 == strcmp(args[0], "socpthread"))
+    /* Copia um ficheiro numa nova thread POSIX sem bloquear a shell */
+    if (0 == strcmp(args[0], "socpth"))
     {
         if (numargs == 3)
         {
@@ -393,10 +403,10 @@ int builtin(char **args, int numargs)
             copiar_t *ptr = (copiar_t *)malloc(sizeof(copiar_t));
             strcpy(ptr->fonte, args[1]);
             strcpy(ptr->destino, args[2]);
-            pthread_create(&th, NULL, socp_wrapper, (void *)ptr); // Faz a cópia noutra thread
+            pthread_create(&th, NULL, socp_wrapper, (void *)ptr);
         }
         else
-            printf(RED "Faltam ficheiros." RESET YELLOW " Uso correto: socpthread [ficheiro_origem] [ficheiro_destino]\n" RESET);
+            printf(RED "Faltam ficheiros." RESET YELLOW " Uso correto: socpth [ficheiro_origem] [ficheiro_destino]\n" RESET);
 
         return 1;
     }
@@ -431,6 +441,31 @@ int builtin(char **args, int numargs)
         else
             printf(RED "Falta o ficheiro." RESET YELLOW " Uso correto: setx [ficheiro]\n" RESET);
 
+        return 1;
+    }
+
+    /* Mostra o tipo do ficheiro usando lstat() para não seguir links simbólicos.
+       Distingue: ficheiro regular, link simbólico, diretório, ou outro. */
+    if (strcmp(args[0], "tipo") == 0)
+    {
+        if (args[1] == NULL)
+        {
+            printf(RED "Falta o ficheiro." RESET YELLOW " Uso correto: tipo [ficheiro]\n" RESET);
+            return 1;
+        }
+        struct stat st;
+        if (lstat(args[1], &st) != 0)
+        {
+            perror(args[1]);
+        }
+        else if (S_ISREG(st.st_mode))
+            printf(GREEN "%s: ficheiro regular\n" RESET, args[1]);
+        else if (S_ISLNK(st.st_mode))
+            printf(CYAN "%s: ligação simbólica\n" RESET, args[1]);
+        else if (S_ISDIR(st.st_mode))
+            printf(YELLOW "%s: diretório\n" RESET, args[1]);
+        else
+            printf(MAGENTA "%s: outro (dispositivo, socket, pipe, etc.)\n" RESET, args[1]);
         return 1;
     }
 

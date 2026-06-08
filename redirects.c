@@ -11,17 +11,17 @@ int redirects(int numargs, char *args[])
         int fdold = -1;
         int is_redirect = 0; // Indica se encontrámos algum símbolo de redirecionamento (0 = não, 1 = sim)
 
-        if (strcmp(args[i], "<") == 0)
+        /* 'ENTRADA' é o alias em português para '<' (Exercício de Conhecimento) */
+        if (strcmp(args[i], "<") == 0 || strcmp(args[i], "ENTRADA") == 0)
         {
-            // Lê do ficheiro em vez do teclado (Standard Input)
             fd = open(args[i + 1], O_RDONLY);
             if (fd < 0) { perror("Erro ao abrir ficheiro de entrada"); return -1; }
             fdold = STDIN_FILENO;
             is_redirect = 1;
         }
-        else if (strcmp(args[i], ">") == 0)
+        /* 'SAIDA' é o alias em português para '>' (Exercício de Conhecimento) */
+        else if (strcmp(args[i], ">") == 0 || strcmp(args[i], "SAIDA") == 0)
         {
-            // Substitui o conteúdo do ficheiro pelo resultado do comando (Standard Output)
             fd = creat(args[i + 1], FILE_MODE);
             if (fd < 0) { perror("Erro ao criar ficheiro de saída"); return -1; }
             fdold = STDOUT_FILENO;

@@ -9,7 +9,7 @@
 #
 
 CC=cc
-FLAGS=-c -Wall
+FLAGS=-c -Wall -Wextra
 LIBS=-lm -lreadline -lpthread
 OBS=main.o execute.o parse.o socp.o calc.o redirects.o files.o threads.o isjpg.o cd_stack.o lerlinha.o fileutils.o servidor.o
 
