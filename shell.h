@@ -13,7 +13,7 @@
 #include <sys/resource.h>
 #include <linux/limits.h> // Necessário para saber o tamanho máximo dos caminhos de ficheiros
 #include <readline/readline.h>
-#include <readline/history.h>
+#include <reanndline/history.h>
 #include <dirent.h>
 #include <time.h>
 
